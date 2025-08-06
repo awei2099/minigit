@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Git - Simple Frontend</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-4xl font-bold mb-8 text-center">Mini Git - Simple Frontend</h1>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Repository Status -->
+            <div class="bg-gray-800 p-6 rounded-lg">
+                <h2 class="text-2xl font-semibold mb-4">Repository Status</h2>
+                <button onclick="checkStatus()" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded">
+                    Check Status
+                </button>
+                <div id="status" class="mt-4"></div>
+            </div>
+
+            <!-- Initialize Repository -->
+            <div class="bg-gray-800 p-6 rounded-lg">
+                <h2 class="text-2xl font-semibold mb-4">Initialize Repository</h2>
+                <button onclick="initRepository()" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded">
+                    Initialize
+                </button>
+                <div id="init" class="mt-4"></div>
+            </div>
+
+            <!-- Commit History -->
+            <div class="bg-gray-800 p-6 rounded-lg">
+                <h2 class="text-2xl font-semibold mb-4">Commit History</h2>
+                <button onclick="getCommits()" class="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded">
+                    Get Commits
+                </button>
+                <div id="commits" class="mt-4"></div>
+            </div>
+
+            <!-- Health Check -->
+            <div class="bg-gray-800 p-6 rounded-lg">
+                <h2 class="text-2xl font-semibold mb-4">API Health</h2>
+                <button onclick="healthCheck()" class="bg-yellow-600 hover:bg-yellow-700 px-4 py-2 rounded">
+                    Health Check
+                </button>
+                <div id="health" class="mt-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5001/api';
+
+        async function healthCheck() {
+            try {
+                const response = await axios.get(`${API_BASE}/health`);
+                document.getElementById('health').innerHTML = `
+                    <div class="bg-green-900 p-3 rounded">
+                        <strong>✅ API is healthy!</strong><br>
+                        Response: ${JSON.stringify(response.data, null, 2)}
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('health').innerHTML = `
+                    <div class="bg-red-900 p-3 rounded">
+                        <strong>❌ API Error:</strong><br>
+                        ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        async function checkStatus() {
+            try {
+                const response = await axios.get(`${API_BASE}/status`);
+                document.getElementById('status').innerHTML = `
+                    <div class="bg-blue-900 p-3 rounded">
+                        <strong>Repository Status:</strong><br>
+                        <pre class="text-sm mt-2">${JSON.stringify(response.data, null, 2)}</pre>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('status').innerHTML = `
+                    <div class="bg-red-900 p-3 rounded">
+                        <strong>Error:</strong><br>
+                        ${error.response?.data?.error || error.message}
+                    </div>
+                `;
+            }
+        }
+
+        async function initRepository() {
+            try {
+                const response = await axios.post(`${API_BASE}/init`, {
+                    path: '.'
+                });
+                document.getElementById('init').innerHTML = `
+                    <div class="bg-green-900 p-3 rounded">
+                        <strong>✅ Repository initialized!</strong><br>
+                        <pre class="text-sm mt-2">${JSON.stringify(response.data, null, 2)}</pre>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('init').innerHTML = `
+                    <div class="bg-red-900 p-3 rounded">
+                        <strong>Error:</strong><br>
+                        ${error.response?.data?.error || error.message}
+                    </div>
+                `;
+            }
+        }
+
+        async function getCommits() {
+            try {
+                const response = await axios.get(`${API_BASE}/log`);
+                document.getElementById('commits').innerHTML = `
+                    <div class="bg-purple-900 p-3 rounded">
+                        <strong>Commit History:</strong><br>
+                        <pre class="text-sm mt-2">${JSON.stringify(response.data, null, 2)}</pre>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('commits').innerHTML = `
+                    <div class="bg-red-900 p-3 rounded">
+                        <strong>Error:</strong><br>
+                        ${error.response?.data?.error || error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // Auto-check health on page load
+        window.onload = function() {
+            healthCheck();
+        };
+    </script>
+</body>
+</html> 
